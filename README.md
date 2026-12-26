@@ -48,4 +48,19 @@ Because DigiBook is a static web application (with exact filenames depending on 
 The biggest architectural decision was avoiding a backend server and relational database. A server would have added hosting costs, deployment friction, session management, and network latency—all unnecessary for single-user study organization. Splitting persistence between `localStorage` (quick flags/preferences) and `IndexedDB` (larger structured records and imported syllabus data) keeps the app fast and offline-capable. The trade-off is that cross-device sync is not automatic out of the box, requiring manual export/backup or GitHub Pages updates if a user switches devices.
 
 ### 2. Browser-Side `pdf.js` Parsing vs. Server-Side Extraction
-Parsing PDFs on the client avoids backend compute and preserves privacy, which is especially useful for large
+Parsing PDFs on the client avoids backend compute and preserves privacy, which is especially useful for large public exam `editais` and personal study files. The trade-off is that layout-heavy, scanned, or multi-column PDFs can produce noisy text extraction, so the interface must let users review, edit, and organize topics manually rather than relying solely on automated parsing.
+
+### 3. Static Web Stack vs. Heavy Frontend Framework
+Using vanilla HTML, CSS, and JavaScript (hosted cleanly on GitHub Pages) kept build tooling minimal and made debugging straightforward across VS Code, mobile browsers, and Codespaces. As the app grows with more complex schemas, memory-game algorithms, and migration logic, the main trade-off is stricter discipline around state consistency and schema versioning so older saved records do not break new versions.
+
+### 4. Active Recall Built Into the Workspace
+Many study trackers stop at checkboxes (`pending` / `done`). Integrating a memory game directly alongside the syllabus, video lessons, and summaries encourages spaced, active retrieval using the exact material the user already imported.
+
+---
+
+## Running Locally and Testing
+
+1. Clone or copy the project into your `project/` directory:
+   ```bash
+   git clone [https://github.com/VictorCoding-dev/digibook.git](https://github.com/VictorCoding-dev/digibook.git) project
+   cd project
