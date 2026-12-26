@@ -1,3 +1,4 @@
+cat <<'EOF' > README.md
 # DigiBook
 #### Video Demo: https://www.youtube.com/watch?v=uWBLoHwDIMs
 #### Description:
@@ -30,15 +31,12 @@ DigiBook follows a modular client-side architecture split between presentation, 
 
 ## File Structure
 
-Because DigiBook is a static web application (with exact filenames depending on any local refactoring in your `project/` folder), its responsibilities map cleanly across these files:
-
-* **`index.html`**: Entry point and application shell; defines navigation, subject views, modals/containers for syllabus, videos, summaries, and the memory game, and loads styles and scripts.
-* **Stylesheets (`style.css` / CSS modules)**: Handle layout hierarchy, responsive behavior for desktop, tablets, and Android screens, card/table styling, and visual states for active topics and game cards.
-* **Application & State Logic (`app.js` / JS modules)**: Coordinates routing between views, CRUD operations for subjects and topics, synchronization with `localStorage` and `IndexedDB`, and game-state transitions.
-* **PDF Integration (`pdf.js` setup / parser logic)**: Reads local PDF files via the File API, extracts text/pages on the client, and feeds parsed segments into the syllabus workflow.
-* **`README.md`**: Project documentation, demo video link, architecture overview, setup instructions, and design rationale required for submission.
-
-*(Tip: Before running `submit50`, verify that every file listed here matches the actual files inside your `project/` directory, and remove temporary artifacts or nested `.git` folders if they are not part of the submission.)*
+* **`index.html`**: Entry point and application shell; defines navigation, subject views, containers/modals for syllabus items, video lessons, summaries, and the memory game, and loads `style.css`, `edital-parser.js`, and `app.js`.
+* **`style.css`**: Controls layout hierarchy, responsive behavior across desktop, tablets, and Android screens, card/list styling, and visual states for active topics and memory-game cards.
+* **`edital-parser.js`**: Handles client-side syllabus/PDF parsing with `pdf.js`, extracting and normalizing programmatic topics so they can be imported into subjects.
+* **`app.js`**: Coordinates view navigation, CRUD operations for subjects and topics, memory-game logic, and persistence via `localStorage` and `IndexedDB`.
+* **`README.md`**: Project documentation, demo video link, architecture overview, setup instructions, and design rationale required for CS50x submission.
+* **`LICENSE`**: Repository licensing terms governing reuse and distribution of the project.
 
 ---
 
@@ -47,13 +45,16 @@ Because DigiBook is a static web application (with exact filenames depending on 
 ### 1. Client-Side Storage (`localStorage` + `IndexedDB`) vs. Backend Database
 The biggest architectural decision was avoiding a backend server and relational database. A server would have added hosting costs, deployment friction, session management, and network latency—all unnecessary for single-user study organization. Splitting persistence between `localStorage` (quick flags/preferences) and `IndexedDB` (larger structured records and imported syllabus data) keeps the app fast and offline-capable. The trade-off is that cross-device sync is not automatic out of the box, requiring manual export/backup or GitHub Pages updates if a user switches devices.
 
-### 2. Browser-Side `pdf.js` Parsing vs. Server-Side Extraction
+### 2. Dedicated `edital-parser.js` vs. Mixing Parsing Into `app.js`
+Isolating PDF/syllabus parsing in `edital-parser.js` keeps text extraction and topic heuristics decoupled from UI state and game mechanics in `app.js`. The trade-off is maintaining a clear contract between the parser output and the stored subject schema whenever syllabus formats change.
+
+### 3. Browser-Side `pdf.js` Parsing vs. Server-Side Extraction
 Parsing PDFs on the client avoids backend compute and preserves privacy, which is especially useful for large public exam `editais` and personal study files. The trade-off is that layout-heavy, scanned, or multi-column PDFs can produce noisy text extraction, so the interface must let users review, edit, and organize topics manually rather than relying solely on automated parsing.
 
-### 3. Static Web Stack vs. Heavy Frontend Framework
+### 4. Static Web Stack vs. Heavy Frontend Framework
 Using vanilla HTML, CSS, and JavaScript (hosted cleanly on GitHub Pages) kept build tooling minimal and made debugging straightforward across VS Code, mobile browsers, and Codespaces. As the app grows with more complex schemas, memory-game algorithms, and migration logic, the main trade-off is stricter discipline around state consistency and schema versioning so older saved records do not break new versions.
 
-### 4. Active Recall Built Into the Workspace
+### 5. Active Recall Built Into the Workspace
 Many study trackers stop at checkboxes (`pending` / `done`). Integrating a memory game directly alongside the syllabus, video lessons, and summaries encourages spaced, active retrieval using the exact material the user already imported.
 
 ---
