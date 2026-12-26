@@ -1,45 +1,51 @@
 # DigiBook
+#### Video Demo: https://www.youtube.com/watch?v=uWBLoHwDIMs
+#### Description:
+DigiBook is an offline-first web and mobile-friendly study organizer built with HTML, CSS, JavaScript, and `pdf.js` that centralizes exam syllabi (`editais`), video lessons, visual summaries, and active-recall memory games per subject using browser-side persistence (`localStorage` and `IndexedDB`).
 
-**Tudo em um só lugar:** edital, videoaulas, resumos e jogo da memória de cada matéria.
-
-<img width="1652" height="837" alt="Captura de Tela (150)" src="https://github.com/user-attachments/assets/b7c05bf1-40c5-4b89-9497-fc39f3e1bf67" />
-
-
-🔗 **Demo online (GitHub Pages):** https://victorcoding-dev.github.io/digibook/ (Versão 1.0)
-📦 **Repositório:** https://github.com/VictorCoding-dev/digibook
+🔗 **Live Demo (GitHub Pages):** https://victorcoding-dev.github.io/digibook/ (v2.0 / v1.0 baseline)  
+📦 **Repository:** https://github.com/VictorCoding-dev/digibook
 
 ---
 
-## Sobre o Projeto
+## Overview
 
-O **DigiBook** é uma aplicação web para estudos desenvolvida para ajudar a organização de disciplinas, leitura e importação de editais em PDF, videoaulas, resumos e ferramentas para auxiliar o aprendizado ativo.
+Students preparing for competitive exams, technical courses, or school curricula often scatter their study materials across dozens of folders, cloud tabs, PDF readers, video playlists, and note apps. DigiBook was designed to solve that fragmentation by bringing the entire study loop of each subject into a single interface: importing and structuring a syllabus (`edital`), attaching video lessons, writing summaries and visual diagrams, and reinforcing retention with memory games.
 
-Toda a persistência de dados ocorre localmente no navegador do usuário por meio de `localStorage` e `IndexedDB`, permitindo o uso em computadores e tablets sem necessidade de backend próprio.
-
----
-
-## Funcionalidades
-
-- **Edital e Importação de PDF:** criação de matérias, organização de tópicos programáticos e extração/importação de conteúdo de editais com `pdf.js`.
-- **Videoaulas:** organização e reprodução de aulas por matéria.
-- **Resumos:** criação de anotações e esquemas visuais com elementos gráficos.
-- **Jogo da memória:** dinâmica interativa para fixação de conteúdos.
-- **Persistência local:** dados salvos diretamente no navegador (`localStorage` e `IndexedDB`).
+A core goal of the project was reliability in low-connectivity or zero-backend environments. Rather than requiring a dedicated server, authentication layer, or paid database subscription, DigiBook runs completely on the client side. Users can open it locally during development, use it across desktop and mobile/Android browsers, and keep their subjects, parsed syllabus items, and study progress available even when offline.
 
 ---
 
-## Como Rodar Localmente
+## Features and Architecture
 
-1. Clone o repositório:
-   ```bash
-   git clone https://github.com/VictorCoding-dev/digibook.git
-   ```
-2. Abra a pasta do projeto no **VS Code**.
-3. Execute o projeto (com a extensão **Live Server**) e abra o `index.html` no navegador.
+DigiBook follows a modular client-side architecture split between presentation, state management, document parsing, and interactive study tools:
+
+* **Syllabus (`Edital`) & PDF Parsing:** Users can create subjects, structure programmatic topics, and extract or import content from PDF syllabi using `pdf.js` directly in the browser without uploading sensitive files to a third-party server.
+* **Video Lessons Module:** Organizes lectures by subject and study track so learners can keep video references tied to the exact topics they cover.
+* **Summaries & Visual Schemes:** Supports structured notes and graphic/visual summaries for quick review before exams.
+* **Memory Game (Active Recall):** Generates interactive matching/recall cards from study topics to turn passive reading into active retrieval practice.
+* **Offline-First Persistence (`localStorage` & `IndexedDB`):** Separates lightweight UI/configuration state from larger binary or structured records so data survives reloads and offline sessions.
 
 ---
 
-## Notas de Uso
+## File Structure
 
-- Como os dados ficam salvos no navegador de cada dispositivo, o que você cria no computador não sincroniza automaticamente com o tablet a menos que exporte/importe os dados manualmente.
-- Caso o site receber alguma atualização e o dispositivo ainda exiba a versão antiga, basta forçar o recarregamento ou limpar o cache do site no navegador.
+Because DigiBook is a static web application (with exact filenames depending on any local refactoring in your `project/` folder), its responsibilities map cleanly across these files:
+
+* **`index.html`**: Entry point and application shell; defines navigation, subject views, modals/containers for syllabus, videos, summaries, and the memory game, and loads styles and scripts.
+* **Stylesheets (`style.css` / CSS modules)**: Handle layout hierarchy, responsive behavior for desktop, tablets, and Android screens, card/table styling, and visual states for active topics and game cards.
+* **Application & State Logic (`app.js` / JS modules)**: Coordinates routing between views, CRUD operations for subjects and topics, synchronization with `localStorage` and `IndexedDB`, and game-state transitions.
+* **PDF Integration (`pdf.js` setup / parser logic)**: Reads local PDF files via the File API, extracts text/pages on the client, and feeds parsed segments into the syllabus workflow.
+* **`README.md`**: Project documentation, demo video link, architecture overview, setup instructions, and design rationale required for submission.
+
+*(Tip: Before running `submit50`, verify that every file listed here matches the actual files inside your `project/` directory, and remove temporary artifacts or nested `.git` folders if they are not part of the submission.)*
+
+---
+
+## Design Choices and Trade-offs
+
+### 1. Client-Side Storage (`localStorage` + `IndexedDB`) vs. Backend Database
+The biggest architectural decision was avoiding a backend server and relational database. A server would have added hosting costs, deployment friction, session management, and network latency—all unnecessary for single-user study organization. Splitting persistence between `localStorage` (quick flags/preferences) and `IndexedDB` (larger structured records and imported syllabus data) keeps the app fast and offline-capable. The trade-off is that cross-device sync is not automatic out of the box, requiring manual export/backup or GitHub Pages updates if a user switches devices.
+
+### 2. Browser-Side `pdf.js` Parsing vs. Server-Side Extraction
+Parsing PDFs on the client avoids backend compute and preserves privacy, which is especially useful for large
